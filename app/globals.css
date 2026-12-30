@@ -1,0 +1,207 @@
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../components";
+@source "../lib";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "ScopeProofDevanagari";
+  src: url("/fonts/NotoSansDevanagari-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ScopeProofGujarati";
+  src: url("/fonts/NotoSansGujarati-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Core Palette Tokens */
+  --color-navy: #16324f;
+  --color-teal: #0f766e;
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-soft: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+
+  /* Status Tokens */
+  --status-confirmed-bg: #ecfdf5;
+  --status-confirmed-border: #a7f3d0;
+  --status-confirmed-text: #065f46;
+  --status-unclear-bg: #fffbeb;
+  --status-unclear-border: #fde68a;
+  --status-unclear-text: #92400e;
+  --status-missing-bg: #fef2f2;
+  --status-missing-border: #fecaca;
+  --status-missing-text: #991b1b;
+
+  /* Spacing, Radius & Shadow Scale */
+  --space-section: 2rem;
+  --space-card: 1.5rem;
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+  --radius-pill: 9999px;
+  --shadow-card:
+    0 1px 2px rgba(22, 50, 79, 0.05),
+    0 10px 24px -14px rgba(22, 50, 79, 0.12);
+  --shadow-elevated:
+    0 8px 20px -6px rgba(22, 50, 79, 0.12),
+    0 20px 44px -16px rgba(22, 50, 79, 0.16);
+}
+
+.dark {
+  --color-navy: #dbeafe;
+  --color-teal: #2dd4bf;
+  --bg-page: #0b1420;
+  --bg-surface: #132132;
+  --bg-subtle: #1a2d44;
+  --border-soft: #263d59;
+  --text-primary: #f8fafc;
+  --text-secondary: #a3b5ca;
+
+  --status-confirmed-bg: rgba(6, 78, 59, 0.45);
+  --status-confirmed-border: rgba(52, 211, 153, 0.35);
+  --status-confirmed-text: #a7f3d0;
+  --status-unclear-bg: rgba(120, 53, 15, 0.45);
+  --status-unclear-border: rgba(251, 191, 36, 0.35);
+  --status-unclear-text: #fde68a;
+  --status-missing-bg: rgba(127, 29, 29, 0.45);
+  --status-missing-border: rgba(248, 113, 113, 0.35);
+  --status-missing-text: #fecaca;
+
+  --shadow-card:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 12px 28px -14px rgba(0, 0, 0, 0.55);
+  --shadow-elevated:
+    0 10px 24px -6px rgba(0, 0, 0, 0.45),
+    0 22px 46px -16px rgba(0, 0, 0, 0.68);
+}
+
+@theme inline {
+  --font-sans: var(--font-body), "ScopeProofDevanagari", "ScopeProofGujarati", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-heading), "ScopeProofDevanagari", "ScopeProofGujarati", system-ui, -apple-system, sans-serif;
+  --color-navy: var(--color-navy);
+  --color-teal: var(--color-teal);
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 65% 40% at 12% -5%, rgba(15, 118, 110, 0.08), transparent),
+    radial-gradient(ellipse 55% 38% at 88% 4%, rgba(22, 50, 79, 0.07), transparent);
+  color: var(--text-primary);
+  font-family:
+    var(--font-body),
+    "ScopeProofDevanagari",
+    "ScopeProofGujarati",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 12% -5%, rgba(45, 212, 191, 0.1), transparent),
+    radial-gradient(ellipse 55% 38% at 88% 4%, rgba(56, 189, 248, 0.07), transparent);
+}
+
+.font-display {
+  font-family:
+    var(--font-heading),
+    "ScopeProofDevanagari",
+    "ScopeProofGujarati",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.bg-blueprint {
+  background-image: radial-gradient(
+    rgba(22, 50, 79, 0.09) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+.dark .bg-blueprint {
+  background-image: radial-gradient(
+    rgba(148, 163, 184, 0.12) 1px,
+    transparent 1px
+  );
+}
+
+.card-soft {
+  box-shadow: var(--shadow-card);
+}
+
+.card-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes scopeproof-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: scopeproof-fade-up 180ms ease-out;
+}
+
+.animate-toast-enter {
+  animation: scopeproof-fade-up 180ms ease-out;
+}
+
+.skeleton-bar {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    color-mix(in srgb, var(--bg-subtle) 60%, var(--bg-surface)) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-page-enter,
+  .animate-toast-enter,
+  .skeleton-bar {
+    animation: none;
+  }
+}
