@@ -2,136 +2,145 @@
 
 **Know what was said. Ask about the rest.**
 
-ScopeProof helps freelancers and small teams turn raw, ambiguous client requests into an editable, quote-verified project brief with ranked clarification questions—without ever presenting an AI guess as a confirmed fact.
+ScopeProof turns a client's project request into an editable draft brief. It labels each point Confirmed, Unclear or Missing and shows the client's own words as proof.
 
----
+Built by **Team ClearScope** (Dhrumil Parmar) for the BriefReady hackathon challenge.
 
-## Core Guarantees
+**Live demo:** ADD_YOUR_VERCEL_LINK_HERE
 
-- **Golden rule**: Never present a guess as a fact.
-- **Code-verified quotes**: Every `Confirmed` and `Unclear` item must match an exact substring from the client's message (`lib/verifyQuotes.ts`). Any AI claim whose quote cannot be verified verbatim is automatically demoted and never marked `Confirmed`.
-- **Confirmed-only brief**: The editable brief renders verified `Confirmed` details and marks every remaining section `"To be confirmed"` (`lib/mergeReply.ts`).
-- **Protected user edits**: Manual edits inside the brief editor are tracked in `userEditedFields` and are never overwritten silently when a client reply arrives—conflicts appear side by side for explicit resolution.
-- **Untrusted input safety**: Pasted requests and replies are delimited as untrusted data (`<untrusted_client_message>` / `<untrusted_client_reply>`), length-limited, validated with Zod on both client and server, never logged, and processed via server-only API routes (`/api/analyze`, `/api/update`).
+## Contents
 
----
+The problem, who it is for, features, pages, how it works, tech stack, setup, deployment, testing, troubleshooting, privacy, limitations and roadmap.
 
-## Tech Stack
+## The problem
 
-- **Framework**: Next.js 16 (App Router), React 19, TypeScript
-- **Styling & Motion**: Tailwind CSS v4, Framer Motion (with `prefers-reduced-motion` support), `lucide-react`
-- **AI**: Google Gemini API via `@google/genai` (server routes only) + Zod v4 validation
-- **Exports**: `jsPDF` (PDF with embedded Noto Sans Latin, Devanagari, and Gujarati TTF fonts in `public/fonts/`) and `docx` (Word `.docx`)
-- **Testing**: Vitest (`vitest`)
+Clients often send short requests that leave out features, content, budget or deadlines. If the builder guesses, both sides can end up expecting different things.
 
----
+## Who it is for
 
-## Setup & Local Development
+- Freelance web and app developers agreeing on scope
+- Designers and small teams handling client requests
+- Student teams turning an informal request into a task list
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+## The three labels
 
-2. **Configure environment variables**:
-   Create `.env.local` in the project root (or copy `.env.example` to `.env.local`) and fill in both variables:
-   ```bash
-   cp .env.example .env.local
-   ```
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-2.5-flash
-   ```
-   > **Important**:
-   > - Both `GEMINI_API_KEY` and `GEMINI_MODEL` are required for live Gemini analysis and are read strictly in server code (`lib/gemini.ts`). Never use a `NEXT_PUBLIC_` prefix or commit `.env.local`.
-   > - Restart `npm run dev` (or rebuild + `npm run start`) after editing `.env.local`.
-   > - If either variable is missing, `/api/analyze` and `/api/update` return a clear `503` configuration error with a **Retry** button while keeping your text.
-   > - Sample Demo Mode (`Try a sample`, including English, Hindi, and Gujarati presets) runs completely locally without calling Gemini.
+| Label | Meaning | What happens |
+|---|---|---|
+| Confirmed | Clearly stated by the client | Added to the brief with a quote |
+| Unclear | Mentioned but vague or conflicting | Turned into a question |
+| Missing | Not stated | Marked "To be confirmed" |
 
-3. **Run the development server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000).
+## Features
 
-4. **Run tests, typecheck, and production build**:
-   ```bash
-   npm run typecheck
-   npm test
-   npm run build
-   ```
+- Analysis of a pasted client request using the Gemini API
+- Confirmed, Unclear and Missing labels that you can change
+- Quote checking and click-to-see-proof
+- Choices for vague words
+- Editable brief and checklist
+- Client questions in a friendly or formal tone
+- Client reply updates with contradiction flags
+- Readiness score and project templates
+- Copy, PDF and Word export
+- Hindi and Gujarati requests
+- Dark mode, sample demo, and mobile and desktop layouts
 
-5. **Deploy on Vercel**:
-   Push to GitHub and import into Vercel. Set `GEMINI_API_KEY` and `GEMINI_MODEL` in Vercel Project Environment Variables. No database or login is required.
+## Pages
 
----
+| Page | Purpose |
+|---|---|
+| `/` | Introduction and sample |
+| `/analyze` | Paste a request and pick a template |
+| `/review` | Check labels, quotes and vague words |
+| `/brief` | Edit, copy and export the brief |
+| `/questions` | Copy questions for the client |
+| `/reply` | Add the client's answer and see changes |
+| `/about` | How it works, privacy and limitations |
 
-## Architecture & File Structure
+## Example
 
-> **Structure note**: Files live directly at the `ScopeProof` repository root (instead of a nested `scopeproof/` subfolder) so Next.js, Vitest, and Vercel zero-config deployments work out of the box.
+Request: "We need a simple online store for our bakery ASAP."
 
-```text
-ScopeProof/
-├── app/
-│   ├── api/
-│   │   ├── analyze/route.ts    # Server-only Gemini extraction + code quote verification
-│   │   └── update/route.ts     # Server-only client reply analysis + contradiction & diff merge
-│   ├── about/page.tsx          # How ScopeProof works, limitations, privacy & AI disclosure
-│   ├── analyze/page.tsx        # Client request paste box, templates & language samples
-│   ├── brief/page.tsx          # Editable Confirmed-only brief, checklist, copy, PDF & Word export
-│   ├── questions/page.tsx      # Cost/time-ranked client questions with tone/channel switcher
-│   ├── reply/page.tsx          # Client reply updater, before/after diffs & contradiction flags
-│   ├── review/page.tsx         # Readiness ring, original message proof highlight & review cards
-│   ├── globals.css             # Theme tokens (#16324F navy, #0F766E teal, dark mode, @font-face)
-│   ├── layout.tsx              # Root metadata, ScopeProvider context, Navbar & footer
-│   └── page.tsx                # Home hero, 3-step explainer, Start & Try a sample CTAs
-├── components/
-│   ├── AmbiguityChoice.tsx     # Vague words with 2 candidate meanings + custom option (stays Unclear)
-│   ├── BriefEditor.tsx         # Editable brief with Confirmed-only content & edit locks
-│   ├── Checklist.tsx           # 6-area coverage checklist linking to category review
-│   ├── EmptyScopeState.tsx     # Empty state for sub-routes when no session is active
-│   ├── ExportButtons.tsx       # PDF & Word (.docx) export controls
-│   ├── Hero.tsx                # Hero section, tagline, Start & Try a sample, 3-step card
-│   ├── Navbar.tsx              # Desktop nav bar, mobile hamburger drawer, Start over & ThemeToggle
-│   ├── PointCard.tsx           # Review cards with icon badges, label overrides, & proof quotes
-│   ├── QuestionList.tsx        # Up to 5 cost/time-ranked questions with Friendly/Formal & Email/Chat
-│   ├── ReadinessRing.tsx       # Animated SVG scope readiness gauge computed in code
-│   ├── ReplyUpdate.tsx         # Client reply paste flow, contradictions, diffs, & conflict resolver
-│   ├── RequestInput.tsx        # Paste box, template picker, char limit, privacy note & retry
-│   ├── ScopeProvider.tsx       # Shared React context + useReducer + sessionStorage persistence
-│   ├── SourcePanel.tsx         # Original request + follow-up replies with animated proof highlight
-│   ├── StepNav.tsx             # Back / Next navigation across Analyze > Review > Brief > Questions > Reply
-│   └── ThemeToggle.tsx         # Light / Dark mode toggle
-├── lib/
-│   ├── exportBrief.ts          # jsPDF (embedded Latin/Devanagari/Gujarati fonts) & docx builders
-│   ├── gemini.ts               # Server-only @google/genai client & Zod-validated structured JSON
-│   ├── mergeReply.ts           # Confirmed-only brief builder, before/after diff, edit protection
-│   ├── prompts.ts              # Injection-resistant prompts treating pasted messages as untrusted data
-│   ├── readiness.ts            # Deterministic 0–100 readiness calculation
-│   ├── sampleData.ts           # Saved English, Hindi, and Gujarati demo presets & reply fallbacks
-│   ├── schema.ts               # Zod v4 schemas for API inputs and Gemini structured outputs
-│   ├── templates.ts            # Website, Mobile App, Design Job, & General templates + tone formatting
-│   ├── vagueWords.ts           # Vague phrase detector (English, Hindi, Gujarati)
-│   └── verifyQuotes.ts         # Exact substring & offset verification enforcing the golden rule
-├── public/fonts/               # Fraunces, Plus Jakarta Sans & Noto Sans (Latin, Devanagari, Gujarati)
-├── tests/                      # Vitest tests (verifyQuotes, readiness, mergeReply, exportBrief, sessionPersistence)
-├── types/index.ts              # Shared TypeScript interfaces
-├── .env.example                # GEMINI_API_KEY and GEMINI_MODEL placeholders
-└── .gitignore                  # Excludes .env.local and build artifacts
+| Point | Label | Question |
+|---|---|---|
+| Online store | Confirmed | None |
+| Simple | Unclear | Which features must it have? |
+| ASAP | Unclear | What date do you need it by? |
+| Payments | Missing | How will customers pay? |
+
+Actual results can vary.
+
+## How it works
+
+1. You paste the client's message.
+2. A server route sends it to the Gemini API.
+3. The response is validated with Zod.
+4. Code checks the quotes against the message.
+5. You review the labels, edit the brief and send the questions.
+
+## Tech stack
+
+Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Gemini API, Zod, jsPDF, docx, Vitest and Vercel.
+
+## Run it locally
+
+You need Node.js and a Gemini API key.
+
+```bash
+git clone https://github.com/Dhrumil2006/ScopeProof.git
+cd ScopeProof
+npm install
 ```
 
----
+Create a file named `.env.local`:
+
+```
+GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=your_model_name
+```
+
+Then start the app and open http://localhost:3000.
+
+```bash
+npm run dev
+```
+
+Never commit `.env.local`. On Vercel, add both variables under Settings, then redeploy.
+
+## Deploy to Vercel
+
+1. Push the project to GitHub.
+2. Import the repository in Vercel.
+3. Add `GEMINI_API_KEY` and `GEMINI_MODEL` under Environment Variables.
+4. Deploy, and redeploy after changing any variable.
+
+## Testing the app
+
+Try a vague request, a detailed one, one that contradicts itself and one in Hindi or Gujarati. Check that every Confirmed point has a matching quote and that nothing was invented.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "AI model is missing" | Set `GEMINI_MODEL` and restart or redeploy |
+| Model not found | Use a current model ID from Google AI Studio |
+| Slow page loads locally | Run `npm run build`, then `npm start` |
+
+## Privacy
+
+There is no database. Work is kept temporarily in your browser. The text you analyse is sent to Google's Gemini API, so remove passwords and unnecessary personal details first.
 
 ## Limitations
 
-- **Session-only persistence**: Everything lives in a shared React context (`ScopeProvider`) backed by temporary browser `sessionStorage` for the active tab (cleared on tab close or via **Start over**); export to PDF, Word (`.docx`), or clipboard to keep permanent copies.
-- **Indic shaping in PDFs**: `jsPDF` does not ship an OpenType HarfBuzz shaper for Devanagari and Gujarati conjuncts/matras when calling `doc.text()`. In the browser, ScopeProof loads the embedded `/fonts/NotoSansDevanagari-Regular.ttf` and `/fonts/NotoSansGujarati-Regular.ttf` fonts via `FontFace` and renders shaped Hindi/Gujarati paragraphs onto high-DPI canvases inside the PDF so vowel signs and ligatures render accurately, while keeping Latin text as selectable vector text. (Shaped Indic blocks in the PDF are therefore rasterized rather than selectable vector text.)
-- **Live extraction requires a Gemini API key**: Without `GEMINI_API_KEY`, live analysis returns a `503` error with retry and Sample Demo fallback options.
-- **Quote verification sensitivity**: Paraphrased quotes from an AI model are intentionally rejected and demoted; freelancers can switch labels manually once proof exists.
+- AI labels can be wrong or differ between runs, so review them.
+- A matching quote does not guarantee the meaning is correct.
+- The readiness score is a guide, not a measure of accuracy.
 
----
+## Planned improvements
 
-## AI Tools Used
+- Import a whole chat export and trace each detail to its message
+- A client approval link for the brief
+- A tracker for scope changes after approval
 
-- **Google Gemini API (`@google/genai`)**: Used server-side via structured JSON output (`responseSchema` + Zod) to extract scope points, vague words, contradictions, and cost/time-ranked client questions.
-- **Coding & Design Assistance**: Built with Antigravity (Google DeepMind) to scaffold, implement, test, and visually verify the Next.js application and Hindi/Gujarati PDF rendering.
+## Team
+
+**Team ClearScope**: Dhrumil Parmar
